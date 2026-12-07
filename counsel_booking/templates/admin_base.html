@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{% block atitle %}Bookings{% endblock %} · Counsel Booking{% endblock %}
+{% block header %}<header class="top"><h1><a href="/">Counsel Booking</a></h1><span class="faint">{{ firm }} · on this computer only</span>
+<nav aria-label="Main">{% set here = self.nav() %}
+<a href="/" class="{{ 'on' if here == 'home' }}">Requests</a><a href="/bookings" class="{{ 'on' if here == 'list' }}">All bookings</a>
+<a href="/types" class="{{ 'on' if here == 'types' }}">Event types</a><a href="/settings" class="{{ 'on' if here == 'settings' }}">Settings</a>
+<a href="/checks" class="{{ 'on' if here == 'checks' }}">Checks</a><a href="/log" class="{{ 'on' if here == 'log' }}">Activity log</a></nav></header>{% endblock %}
+{% block main %}
+{% if msg %}<div class="msg" role="status">{{ msg }}</div>{% endif %}
+{% block content %}{% endblock %}
+{% endblock %}

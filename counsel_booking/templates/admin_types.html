@@ -1,0 +1,9 @@
+{% extends "admin_base.html" %}{% block nav %}types{% endblock %}{% block atitle %}Event types{% endblock %}
+{% block content %}
+<div class="card"><div class="bar" style="justify-content:space-between"><h2>Event types</h2><a class="btn primary" href="/types/new">New event type</a></div>
+<table><thead><tr><th>Title</th><th>Address</th><th>Host</th><th>Confirmation</th><th></th></tr></thead><tbody>
+{% for t in types %}<tr><td><a href="/types/{{ t.id }}">{{ t.title }}</a></td><td class="faint">{{ settings.public_url }}/{{ t.slug }}</td><td>{{ hosts[t.host_id].name }}</td>
+<td>{{ 'Firm confirms (conflict check first)' if t.confirm == 'hold' else 'Instant' }}</td><td>{% if not t.active %}<span class="pill">off</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="hint">None yet.{% if not hosts %} Add a host first in <a href="/hosts/new">Hosts</a>.{% endif %}</td></tr>{% endfor %}</tbody></table>
+<h3>Hosts</h3><ul>{% for h in hosts.values() %}<li><a href="/hosts/{{ h.id }}">{{ h.name }}</a> <span class="faint">{{ h.email }} · {{ h.tz }} · calendar: {{ h.calendar }}</span></li>{% endfor %}<li><a href="/hosts/new">Add a host</a></li></ul></div>
+{% endblock %}

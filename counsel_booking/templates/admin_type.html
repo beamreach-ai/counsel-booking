@@ -1,0 +1,27 @@
+{% extends "admin_base.html" %}{% block nav %}types{% endblock %}{% block atitle %}{{ t.title if t else 'New event type' }}{% endblock %}
+{% block content %}
+<form class="card" method="post" action="/types/{{ t.id if t else 'new' }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<h2>{{ t.title if t else 'New event type' }}</h2>
+<div class="row2"><div><label for="title">Title</label><input type="text" id="title" name="title" value="{{ t.title if t }}" required placeholder="First consultation"></div>
+<div><label for="slug">Address <span class="hint">{{ settings.public_url }}/…</span></label><input type="text" id="slug" name="slug" value="{{ t.slug if t }}" required placeholder="first-consultation"></div></div>
+<label for="description">Short description <span class="hint">shown next to the calendar</span></label><input type="text" id="description" name="description" value="{{ t.description if t }}">
+<div class="row3"><div><label for="host_id">Host</label><select id="host_id" name="host_id">{% for h in hosts %}<option value="{{ h.id }}" {{ 'selected' if t and t.host_id == h.id }}>{{ h.name }}</option>{% endfor %}</select></div>
+<div><label for="duration">Length (minutes)</label><input type="number" id="duration" name="duration" value="{{ r.duration }}" min="5" max="480"></div>
+<div><label for="confirm">Confirmation</label><select id="confirm" name="confirm"><option value="hold" {{ 'selected' if t and t.confirm == 'hold' }}>The firm confirms each request (conflict check first)</option><option value="instant" {{ 'selected' if not t or t.confirm == 'instant' }}>Instant</option></select></div></div>
+<label for="hours">Working hours <span class="hint">in the host's time zone, e.g. “Mon-Fri 09:00-12:00, 14:00-17:00; Sat 10:00-12:00”</span></label><input type="text" id="hours" name="hours" value="{{ hours }}">
+<div class="row3"><div><label for="buffer_before">Free before (min)</label><input type="number" id="buffer_before" name="buffer_before" value="{{ r.buffer_before }}" min="0"></div>
+<div><label for="buffer_after">Free after (min)</label><input type="number" id="buffer_after" name="buffer_after" value="{{ r.buffer_after }}" min="0"></div>
+<div><label for="daily_max">Most per day <span class="hint">0 = no limit</span></label><input type="number" id="daily_max" name="daily_max" value="{{ r.daily_max }}" min="0"></div></div>
+<div class="row2"><div><label for="min_notice">Minimum notice (minutes)</label><input type="number" id="min_notice" name="min_notice" value="{{ r.min_notice }}" min="0"></div>
+<div><label for="horizon_days">How far ahead (days)</label><input type="number" id="horizon_days" name="horizon_days" value="{{ r.horizon_days }}" min="1" max="365"></div></div>
+<label for="overrides">Days that differ <span class="hint">one per line: “2026-12-24 closed” or “2026-12-27 10:00-12:00”</span></label><textarea id="overrides" name="overrides">{{ overrides }}</textarea>
+<div class="row2"><div><label for="video">Video</label><select id="video" name="video"><option value="meet" {{ 'selected' if not t or t.video == 'meet' }}>Google Meet, created with each event</option><option value="link" {{ 'selected' if t and t.video == 'link' }}>A fixed link</option><option value="none" {{ 'selected' if t and t.video == 'none' }}>None (phone or in person)</option></select></div>
+<div><label for="video_link">Fixed link <span class="hint">only for “A fixed link”</span></label><input type="url" id="video_link" name="video_link" value="{{ t.video_link if t }}"></div></div>
+<label style="font-weight:400"><input type="checkbox" name="ask_names" value="1" {{ 'checked' if not t or t.ask_names }}> Ask for the other people and companies involved (for the conflict check)</label>
+<label for="questions">Questions <span class="hint">one per line; start with * if required; “(long)” for a paragraph; “[Yes | No]” for a choice</span></label>
+<textarea id="questions" name="questions" rows="5" placeholder="*How did you hear about us? [Search | Referral | Other]&#10;Is there a deadline we should know about?">{{ questions }}</textarea>
+<p class="hint">Ask only what you need before the conflict check. What the client types here is stored on this computer; it is not put in the calendar event or in emails.</p>
+<label style="font-weight:400"><input type="checkbox" name="active" value="1" {{ 'checked' if not t or t.active }}> Open for booking</label>
+<div class="bar" style="margin-top:16px"><button class="primary">Save</button>{% if t %}<a href="{{ settings.public_url }}/{{ t.slug }}" target="_blank">Open the booking page</a>{% endif %}</div>
+</form>
+{% endblock %}

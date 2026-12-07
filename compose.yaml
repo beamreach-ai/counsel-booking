@@ -1,0 +1,31 @@
+# docker compose up -d                      booking pages on http://127.0.0.1:8740, admin on http://127.0.0.1:8741
+# docker compose --profile tunnel up -d     also start cloudflared (set TUNNEL_TOKEN in .env)
+#
+# Both ports are published on 127.0.0.1 only. Inside the container the admin app listens on 0.0.0.0 so Docker can
+# reach it, and still refuses any request whose Host header is not 127.0.0.1 / localhost (or a name you list in
+# COUNSEL_BOOKING_ADMIN_HOSTS). Never publish 8741 on a public address and never route the tunnel to it.
+services:
+  booking:
+    build: .
+    image: counsel-booking
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8740:8740"
+      - "127.0.0.1:8741:8741"
+    volumes:
+      - booking-data:/data
+    environment:
+      COUNSEL_BOOKING_ADMIN_HOSTS: ${COUNSEL_BOOKING_ADMIN_HOSTS:-}
+
+  cloudflared:
+    profiles: ["tunnel"]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on: [booking]
+    # In the Cloudflare dashboard, point the public hostname (e.g. book.example.com) at http://booking:8740
+
+volumes:
+  booking-data:

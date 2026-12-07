@@ -1,0 +1,31 @@
+{% extends "admin_base.html" %}{% block nav %}settings{% endblock %}{% block atitle %}Settings{% endblock %}
+{% block content %}
+<form class="card" method="post" action="/settings"><input type="hidden" name="csrf" value="{{ csrf }}">
+<h2>The firm</h2>
+<div class="row2"><div><label for="firm_name">Firm name</label><input type="text" id="firm_name" name="firm_name" value="{{ s.firm_name }}"></div>
+<div><label for="public_url">Public booking address</label><input type="url" id="public_url" name="public_url" value="{{ s.public_url }}" placeholder="https://book.yourfirm.com"></div></div>
+<label for="form_notice">Notice on the booking form</label><textarea id="form_notice" name="form_notice">{{ s.form_notice }}</textarea>
+<label for="decline_message">Message when you decline a request <span class="hint">give no reason: it may itself reveal a conflict</span></label><textarea id="decline_message" name="decline_message">{{ s.decline_message }}</textarea>
+<h2 style="margin-top:24px">Mail server</h2><p class="hint">Emails go out through your own mail account, so they come from your domain. Google Workspace: smtp-relay.gmail.com or smtp.gmail.com with an app password. Microsoft 365: smtp.office365.com.</p>
+<div class="row3"><div><label for="smtp_host">Server</label><input type="text" id="smtp_host" name="smtp_host" value="{{ s.smtp_host }}"></div>
+<div><label for="smtp_port">Port</label><input type="number" id="smtp_port" name="smtp_port" value="{{ s.smtp_port }}"></div>
+<div><label for="smtp_tls">Encryption</label><select id="smtp_tls" name="smtp_tls"><option value="starttls" {{ 'selected' if s.smtp_tls == 'starttls' }}>STARTTLS (587)</option><option value="ssl" {{ 'selected' if s.smtp_tls == 'ssl' }}>SSL (465)</option></select></div></div>
+<div class="row2"><div><label for="smtp_user">User</label><input type="text" id="smtp_user" name="smtp_user" value="{{ s.smtp_user }}" autocomplete="off"></div>
+<div><label for="smtp_password">Password {% if has.smtp_password %}<span class="hint">stored; leave empty to keep it</span>{% endif %}</label><input type="password" id="smtp_password" name="smtp_password" autocomplete="new-password"></div></div>
+<div class="row2"><div><label for="from_email">Send from</label><input type="email" id="from_email" name="from_email" value="{{ s.from_email }}"></div>
+<div><label for="notify_email">Tell the firm at <span class="hint">empty = the host's email</span></label><input type="email" id="notify_email" name="notify_email" value="{{ s.notify_email }}"></div></div>
+<label for="reminders">Reminders before the meeting (minutes)</label><input type="text" id="reminders" name="reminders" value="{{ s.reminders }}">
+<h2 style="margin-top:24px">Retention</h2>
+<div class="row2"><div><label for="retain_declined_days">Delete what declined and cancelled clients sent after (days)</label><input type="number" id="retain_declined_days" name="retain_declined_days" value="{{ s.retain_declined_days }}" min="1"></div>
+<div><label for="retain_months">Delete whole bookings after (months) <span class="hint">0 = keep</span></label><input type="number" id="retain_months" name="retain_months" value="{{ s.retain_months }}" min="0"></div></div>
+<h2 style="margin-top:24px">Google Calendar</h2><p class="hint">Your firm's own OAuth client (type “Desktop app”) from Google Cloud Console, with the Calendar API turned on. The README walks through it.</p>
+<div class="row2"><div><label for="google_client_id">Client ID</label><input type="text" id="google_client_id" name="google_client_id" value="{{ s.google_client_id }}"></div>
+<div><label for="google_client_secret">Client secret {% if has.google_client_secret %}<span class="hint">stored; leave empty to keep it</span>{% endif %}</label><input type="password" id="google_client_secret" name="google_client_secret" autocomplete="new-password"></div></div>
+<h2 style="margin-top:24px">Your other systems</h2>
+<div class="row2"><div><label for="webhook_url">Webhook address <span class="hint">gets each confirmed, moved and cancelled booking as signed JSON</span></label><input type="url" id="webhook_url" name="webhook_url" value="{{ s.webhook_url }}"></div>
+<div><label for="webhook_secret">Webhook secret <span class="hint">checks the X-Counsel-Booking-Signature header</span></label><input type="text" id="webhook_secret" name="webhook_secret" value="{{ s.webhook_secret }}"></div></div>
+<h2 style="margin-top:24px">Spam protection</h2><p class="hint">A hidden trap field and limits per connection are always on. Cloudflare Turnstile adds a check that is invisible to most people.</p>
+<div class="row2"><div><label for="turnstile_site">Turnstile site key</label><input type="text" id="turnstile_site" name="turnstile_site" value="{{ s.turnstile_site }}"></div>
+<div><label for="turnstile_secret">Turnstile secret {% if has.turnstile_secret %}<span class="hint">stored</span>{% endif %}</label><input type="password" id="turnstile_secret" name="turnstile_secret" autocomplete="new-password"></div></div>
+<div class="bar" style="margin-top:18px"><button class="primary">Save</button></div></form>
+{% endblock %}

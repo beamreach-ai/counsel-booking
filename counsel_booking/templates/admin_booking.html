@@ -1,0 +1,28 @@
+{% extends "admin_base.html" %}{% block nav %}list{% endblock %}{% block atitle %}{{ b.name }}{% endblock %}
+{% block content %}
+<div class="card">
+<div class="bar" style="justify-content:space-between"><h2>{{ b.name }} <span class="faint">{{ b.ref }}</span></h2>
+<span class="pill {{ {'confirmed':'ok','pending':'warn','declined':'bad','cancelled':''}[b.status] }}">{{ b.status }}</span></div>
+<dl class="kv">
+<dt>When</dt><dd>{{ when }}{% if their %}<div class="faint">For the client: {{ their }}</div>{% endif %}</dd>
+<dt>Event type</dt><dd>{{ t.title }} · {{ h.name }}</dd>
+<dt>Email</dt><dd><a href="mailto:{{ b.email }}">{{ b.email }}</a></dd>
+{% if t.ask_names %}<dt>Other parties (for the conflict check)</dt><dd>{{ b.names or '—' }}</dd>{% endif %}
+{% for q in t.questions %}<dt>{{ q.label }}</dt><dd>{{ b.answers.get(q.key) or '—' }}</dd>{% endfor %}
+{% if b.meet %}<dt>Video</dt><dd><a href="{{ b.meet }}">{{ b.meet }}</a></dd>{% endif %}
+<dt>Client's own link</dt><dd class="faint">{{ manage }}</dd>
+</dl>
+<div class="bar" style="margin-top:18px">
+{% if b.status == 'pending' %}
+<form method="post" action="/bookings/{{ b.id }}/confirm"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="primary">Confirm: conflict check is clear</button></form>
+<form method="post" action="/bookings/{{ b.id }}/decline"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Decline</button></form>
+{% elif b.status == 'confirmed' %}
+<form method="post" action="/bookings/{{ b.id }}/cancel" data-ask="Cancel this meeting? The client gets a cancellation email and the calendar event is removed."><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Cancel the meeting</button></form>
+{% endif %}
+<form method="post" action="/bookings/{{ b.id }}/delete" data-ask="Delete this booking and everything the client sent? The calendar event is removed too. Copies in your backups are not removed, and the activity log keeps a line saying it was deleted."><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Delete everything</button></form>
+</div>
+{% if b.status == 'pending' %}<p class="hint">Confirming creates the calendar event{% if t.video == 'meet' %} with a Google Meet link{% endif %} and emails the client the invite. Declining sends: “{{ settings.decline_message }}”</p>{% endif %}
+</div>
+<div class="card"><h3 style="margin-top:0">History</h3><table><tbody>{% for x in log %}<tr><td class="faint" style="white-space:nowrap">{{ x.at }}</td><td>{{ x.event }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
+{% block scripts %}<script src="/static/admin.js"></script>{% endblock %}

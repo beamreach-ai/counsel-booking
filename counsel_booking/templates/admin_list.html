@@ -1,0 +1,8 @@
+{% extends "admin_base.html" %}{% block nav %}list{% endblock %}{% block atitle %}All bookings{% endblock %}
+{% block content %}
+<div class="card"><div class="bar" style="justify-content:space-between"><h2>All bookings</h2><a class="btn" href="/export.csv">Download CSV</a></div>
+<table><thead><tr><th>When</th><th>Who</th><th>Type</th><th>Status</th><th>Ref</th></tr></thead><tbody>
+{% for b in rows %}<tr><td>{{ fmt(b, hosts) }}</td><td><a href="/bookings/{{ b.id }}">{{ b.name }}</a></td><td class="hint">{{ types[b.type_id].title if b.type_id in types else '' }}</td>
+<td><span class="pill {{ {'confirmed':'ok','pending':'warn','declined':'bad','cancelled':''}[b.status] }}">{{ b.status }}</span></td><td class="faint">{{ b.ref }}</td></tr>
+{% else %}<tr><td colspan="5" class="hint">No bookings yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

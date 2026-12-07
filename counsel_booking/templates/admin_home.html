@@ -1,0 +1,16 @@
+{% extends "admin_base.html" %}{% block nav %}home{% endblock %}
+{% block content %}
+{% if problems %}<div class="warnbox"><b>Before clients can book:</b><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul><a href="/checks">Open the checks</a></div>{% endif %}
+<div class="card"><h2>Waiting for you to confirm <span class="faint">{{ pending|length }}</span></h2>
+{% if pending %}<p class="hint">Run the conflict check on the names before you confirm. A request nobody confirms is declined automatically when its time comes.</p>
+<table><thead><tr><th>When</th><th>Who</th><th>Other parties</th><th></th></tr></thead><tbody>
+{% for b in pending %}<tr><td>{{ fmt(b, hosts) }}<div class="faint">{{ types[b.type_id].title }}</div></td><td>{{ b.name }}<div class="faint">{{ b.email }}</div></td>
+<td style="white-space:pre-wrap">{{ b.names or '—' }}</td>
+<td><div class="bar"><form method="post" action="/bookings/{{ b.id }}/confirm"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="primary">Confirm</button></form>
+<form method="post" action="/bookings/{{ b.id }}/decline"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Decline</button></form>
+<a href="/bookings/{{ b.id }}">Open</a></div></td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="hint">Nothing waiting.</p>{% endif %}</div>
+<div class="card"><h2>Next three weeks</h2>
+{% if upcoming %}<table><tbody>{% for b in upcoming %}<tr><td>{{ fmt(b, hosts) }}</td><td><a href="/bookings/{{ b.id }}">{{ b.name }}</a></td><td class="hint">{{ types[b.type_id].title }}</td><td>{% if b.meet %}<a href="{{ b.meet }}">Video</a>{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="hint">No confirmed meetings in the next three weeks.</p>{% endif %}</div>
+{% endblock %}

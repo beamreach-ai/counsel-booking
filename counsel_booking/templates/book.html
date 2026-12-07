@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }} · {{ firm }}{% endblock %}
+{% block head %}<meta name="robots" content="{{ 'noindex' if mode == 'manage' else 'index,follow' }}">
+{% if settings.turnstile_site and mode == 'book' %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}{% endblock %}
+{% block header %}{% endblock %}
+{% block main %}
+<div class="card book" id="book">
+  <aside class="about">
+    <div class="firm">{{ firm }}</div>
+    <h2>{{ t.title }}</h2>
+    <div class="meta">
+      <span>⏱ {{ t.rules.duration or 30 }} minutes</span>
+      <span>{{ '🎥 Video call (Google Meet)' if t.video == 'meet' else ('🎥 Video call' if t.video == 'link' else '📞 Call or in person, as agreed') }}</span>
+      <span>👤 {{ host.name }}</span>
+      {% if t.confirm == 'hold' %}<span>✓ The firm confirms each request</span>{% endif %}
+    </div>
+    {% if t.description %}<p class="hint">{{ t.description }}</p>{% endif %}
+  </aside>
+  <section class="pick" aria-live="polite">
+    {% if mode == 'manage' %}
+      <div id="manage">
+        <div class="steps">Your booking · reference {{ b.ref }}</div>
+        {% if b.status == 'cancelled' %}<p class="big"><b>This booking is cancelled.</b></p><p><a href="/{{ t.slug }}">Book another time</a></p>
+        {% elif b.status == 'declined' %}<p><b>The firm could not take this request.</b></p><p class="hint">{{ settings.decline_message }}</p>
+        {% else %}
+          <p><span class="pill {{ 'ok' if b.status == 'confirmed' else 'warn' }}">{{ 'Confirmed' if b.status == 'confirmed' else 'Waiting for the firm to confirm' }}</span></p>
+          <p style="font-size:18px"><b>{{ when }}</b></p>
+          {% if b.meet and b.status == 'confirmed' %}<p>Video: <a href="{{ b.meet }}">{{ b.meet }}</a></p>{% endif %}
+          {% if live %}
+          <div class="bar" style="margin-top:16px"><button class="primary" id="m-move">Choose another time</button><button class="danger" id="m-cancel">Cancel</button></div>
+          {% else %}<p class="hint">This meeting has started or passed. To change anything, reply to the confirmation email.</p>{% endif %}
+        {% endif %}
+        <div class="err" id="m-err" role="alert"></div>
+      </div>
+    {% endif %}
+    <div id="picker" {% if mode == 'manage' %}hidden{% endif %}>
+      <div class="steps">{{ 'Choose a new time' if mode == 'manage' else 'Choose a day and time' }}</div>
+      <div class="tzline"><span>Times shown in</span><select id="tz" aria-label="Your time zone">{% for z in zones %}<option>{{ z }}</option>{% endfor %}<option>UTC</option></select></div>
+      <div class="days" id="days" role="group" aria-label="Days"></div>
+      <div class="times" id="times" role="group" aria-label="Times"><p class="hint">Loading free times…</p></div>
+      <div class="bar" style="margin-top:14px"><button id="more" hidden>Later dates →</button></div>
+    </div>
+    {% if mode == 'book' %}
+    <form id="form" hidden novalidate>
+      <div class="steps">Your details</div>
+      <div class="chosen" id="chosen"></div><button type="button" id="change" class="hint" style="padding:2px 8px">Change the time</button>
+      <div class="row2">
+        <div><label for="name">Your name</label><input type="text" id="name" autocomplete="name" required></div>
+        <div><label for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
+      </div>
+      {% if t.ask_names %}
+      <label for="names">Who else is involved? <span class="hint">Names of the other people or companies, for our conflict check. Write "none" if nobody.</span></label>
+      <textarea id="names" rows="2" required></textarea>
+      {% endif %}
+      {% if settings.form_notice %}<div class="notice">{{ settings.form_notice }}</div>{% endif %}
+      {% for q in t.questions %}
+        <label for="{{ q.key }}">{{ q.label }}{% if not q.required %} <span class="hint">(optional)</span>{% endif %}</label>
+        {% if q.type == 'choice' %}<select id="{{ q.key }}" data-q><option value="">Choose…</option>{% for o in q.options %}<option>{{ o }}</option>{% endfor %}</select>
+        {% elif q.type == 'long' %}<textarea id="{{ q.key }}" data-q></textarea>
+        {% else %}<input type="text" id="{{ q.key }}" data-q>{% endif %}
+      {% endfor %}
+      <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+      {% if settings.turnstile_site %}<div class="cf-turnstile" data-sitekey="{{ settings.turnstile_site }}" style="margin-top:14px"></div>{% endif %}
+      <div class="err" id="err" role="alert"></div>
+      <button class="primary" type="submit" id="go">{{ 'Request this time' if t.confirm == 'hold' else 'Book this time' }}</button>
+      <p class="faint" style="margin-top:10px">{{ firm }} keeps what you send here on its own server. It is not shared with a booking service.</p>
+    </form>
+    <div id="done" class="done" hidden></div>
+    {% endif %}
+  </section>
+</div>
+<script type="application/json" id="cfg">{{ {"slug": t.slug, "mode": mode, "token": b.token if b else "", "hold": t.confirm == 'hold', "questions": t.questions | map(attribute='key') | list} | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="/static/book.js"></script>{% endblock %}

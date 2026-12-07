@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Book a meeting · {{ firm }}{% endblock %}
+{% block main %}
+<div class="card" style="max-width:640px;margin:0 auto">
+  <h2>Book a meeting with {{ firm }}</h2>
+  {% for t in types %}
+    <p><a href="/{{ t.slug }}"><b>{{ t.title }}</b></a> <span class="hint">{{ t.rules.duration or 30 }} minutes</span>{% if t.description %}<br><span class="hint">{{ t.description }}</span>{% endif %}</p>
+  {% else %}
+    <p class="hint">Nothing to book at the moment.</p>
+  {% endfor %}
+</div>
+{% endblock %}

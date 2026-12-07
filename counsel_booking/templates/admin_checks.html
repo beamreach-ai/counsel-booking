@@ -1,0 +1,6 @@
+{% extends "admin_base.html" %}{% block nav %}checks{% endblock %}{% block atitle %}Checks{% endblock %}
+{% block content %}
+<div class="card"><h2>Checks</h2><p class="hint">Run these after setting up and after every change. The deployment checklist (CHECKLIST.md) lists the ones you do by hand: booking from a phone on mobile data, two people taking the last slot, daylight-saving dates, restore from backup.</p>
+<table><tbody>{% for r in rows %}<tr><td>{% if r.ok %}<span class="pill ok">Pass</span>{% else %}<span class="pill bad">Fix</span>{% endif %}</td><td><b>{{ r.name }}</b><div class="hint">{{ r.detail }}</div></td></tr>{% endfor %}</tbody></table>
+<form method="post" action="/checks/mail" style="margin-top:14px"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Send a test email</button></form></div>
+{% endblock %}

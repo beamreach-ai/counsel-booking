@@ -1,0 +1,15 @@
+{% extends "admin_base.html" %}{% block nav %}types{% endblock %}{% block atitle %}Host{% endblock %}
+{% block content %}
+<form class="card" method="post" action="/hosts/{{ h.id if h else 'new' }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<h2>{{ h.name if h else 'New host' }}</h2>
+<div class="row2"><div><label for="name">Name</label><input type="text" id="name" name="name" value="{{ h.name if h }}" required></div>
+<div><label for="email">Email <span class="hint">the calendar's address; clients' replies go here</span></label><input type="email" id="email" name="email" value="{{ h.email if h }}" required></div></div>
+<div class="row2"><div><label for="tz">Time zone</label><select id="tz" name="tz">{% for z in zones %}<option {{ 'selected' if (h and h.tz == z) or (not h and z == 'America/New_York') }}>{{ z }}</option>{% endfor %}</select></div>
+<div><label for="calendar_id">Calendar <span class="hint">“primary”, or a calendar's ID</span></label><input type="text" id="calendar_id" name="calendar_id" value="{{ h.calendar_id if h else 'primary' }}"></div></div>
+<div class="bar" style="margin-top:16px"><button class="primary">Save</button></div></form>
+{% if h %}<div class="card"><h2>Calendar</h2>
+{% if h.calendar == 'google' %}<p><span class="pill ok">Google Calendar connected</span></p><p class="hint">Counsel Booking asks Google only when {{ h.name }} is busy, and adds events to calendars {{ h.name }} owns.</p>
+<form method="post" action="/hosts/{{ h.id }}/disconnect"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Disconnect</button></form>
+{% else %}<p class="hint">Not connected: busy times are not checked and no calendar events are created. You need the Google OAuth client from Settings first.</p>
+<a class="btn primary" href="/oauth/google/start?host={{ h.id }}">Connect Google Calendar</a>{% endif %}</div>{% endif %}
+{% endblock %}

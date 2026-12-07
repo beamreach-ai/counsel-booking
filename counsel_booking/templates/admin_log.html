@@ -1,0 +1,5 @@
+{% extends "admin_base.html" %}{% block nav %}log{% endblock %}{% block atitle %}Activity log{% endblock %}
+{% block content %}
+<div class="card"><h2>Activity log</h2><p class="hint">What was booked, confirmed, declined, moved, cancelled, deleted and changed, newest first. The app only adds to it.</p>
+<table><tbody>{% for r in rows %}<tr><td class="faint" style="white-space:nowrap">{{ r.at }}</td><td>{{ r.event }}</td><td class="hint">{% for k, v in r.items() if k not in ('at', 'event') %}{{ k }}: {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
